@@ -18,22 +18,21 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - name: Gradle kur
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.9
+          java-version: '17'
 
       - name: Projeyi cikart
-        run: unzip FYSS_Android_Projesi.zip
+        run: unzip -o FYSS_Android_Projesi.zip -d proje
 
       - name: APK olustur
-        working-directory: FYSS_Android_Projesi
-        run: gradle assembleDebug
+        run: |
+          cd proje
+          find . -name gradlew -type f
+          chmod +x $(find . -name gradlew -type f | head -1)
+          $(find . -name gradlew -type f | head -1) assembleDebug
 
-      - name: APK dosyasini sakla
+      - name: APK dosyasini yukle
         uses: actions/upload-artifact@v4
         with:
           name: FYSS-APK
-          path: FYSS_Android_Projesi/app/build/outputs/apk/debug/app-debug.apk
+          path: proje/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
