@@ -20,15 +20,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Projeyi cikart
-        run: unzip -o FYSS_Android_Projesi.zip -d proje
-
-      - name: APK olustur
+      - name: Projeyi ZIP dosyasindan cikar
         run: |
-          cd proje
-          find . -name gradlew -type f
-          chmod +x $(find . -name gradlew -type f | head -1)
-          $(find . -name gradlew -type f | head -1) assembleDebug
+          unzip -o FYSS_Android_Projesi.zip -d proje
+
+      - name: Gradle ile APK olustur
+        run: |
+          GRADLEW=$(find proje -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "gradlew dosyasi bulunamadi"
+            exit 1
+          fi
+          chmod +x "$GRADLEW"
+          cd "$(dirname "$GRADLEW")"
+          ./gradlew assembleDebug
 
       - name: APK dosyasini yukle
         uses: actions/upload-artifact@v4
